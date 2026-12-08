@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, MapPin, Menu, MessageCircle, Search, ShoppingCart } from "lucide-react";
-import { SEO, whatsappLink } from "@/lib/constants";
+import { ArrowRight, BadgeCheck, Check, MapPin, Menu, MessageCircle, Phone, Search, ShoppingCart } from "lucide-react";
+import { PRIMARY_PHONE, SEO, telLink, whatsappLink } from "@/lib/constants";
 import { PRINT_CATALOG } from "@/lib/print-catalog";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { CartIconLink } from "@/components/cart/CartIconLink";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const featuredCategories = [
   { name: "Visiting Cards", sub: "Premium & Standard", image: "/products/shop/standard-visiting-cards/standard-visiting-card-design-1.webp", href: "/shop/standard-visiting-cards" },
-  { name: "Wedding Cards", sub: "Bridal & Invitation", image: "/products/wedding-card.jpg", href: "/shop/wedding-cards" },
+  { name: "Wedding Cards", sub: "Bridal & Invitation", image: "/products/shop/wedding-cards/wedding-card-design-05.webp", href: "/shop/wedding-cards" },
   { name: "Bill Books", sub: "GST & Non-GST", image: "/products/shop/bill-books-challans/gst-bill-book.webp", href: "/shop/bill-books-challans" },
   { name: "Sticker & Labels", sub: "Product & Barcode", image: "/products/shop/stickers-labels/laser-cut-sticker.webp", href: "/shop/stickers-labels" },
   { name: "Flex Printing", sub: "Banner & Flex Board", image: "/banners/printing-and-binding.webp", href: "/premium-gallery" },
@@ -66,7 +66,12 @@ export default function HomePage() {
       <div className="bg-[#082f68] px-5 py-2 text-xs text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2"><MapPin size={14} /> Jaitpur Badarpur, Delhi</span>
-          <a href={quoteUrl} className="inline-flex items-center gap-2"><MessageCircle size={14}/> WhatsApp Enquiry</a>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href={telLink(PRIMARY_PHONE)} className="inline-flex items-center gap-2 hover:underline">
+              <Phone size={14} aria-hidden="true" /> Call +91 {PRIMARY_PHONE}
+            </a>
+            <a href={quoteUrl} className="inline-flex items-center gap-2"><MessageCircle size={14}/> WhatsApp Enquiry</a>
+          </div>
         </div>
       </div>
       <header className="border-b border-blue-100 bg-white shadow-sm">

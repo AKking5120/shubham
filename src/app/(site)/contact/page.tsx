@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, MessageCircle } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { QuoteForm } from "@/components/forms/QuoteForm";
 import { PageHero } from "@/components/layout/PageHero";
 import {
@@ -7,6 +7,8 @@ import {
   mapsEmbedUrl,
   mapsLink,
   PAGE_HERO_IMAGES,
+  PRIMARY_PHONE,
+  telLink,
   whatsappLink,
 } from "@/lib/constants";
 import { EmailLink } from "@/components/ui/ContactLinks";
@@ -37,10 +39,16 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           <aside className="lg:col-span-3">
             <h2 className="text-xl font-bold text-[#0a1628]">Get In Touch</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Chat on WhatsApp, send a message below, or visit us in Jaitpur.
+              Call us, chat on WhatsApp, send a message below, or visit us in Jaitpur.
             </p>
 
             <ul className="mt-6 space-y-4 text-sm">
+              <li className="flex items-center gap-3">
+                <Phone className="size-5 shrink-0 text-[#1e3a5f]" aria-hidden="true" />
+                <a href={telLink(PRIMARY_PHONE)} className="font-semibold text-[#1e3a5f] hover:underline">
+                  Call +91 {PRIMARY_PHONE}
+                </a>
+              </li>
               <li className="flex items-center gap-3">
                 <MessageCircle className="size-5 shrink-0 text-green-700" aria-hidden="true" />
                 <a href={whatsappLink()} className="font-semibold text-green-700 hover:underline">
