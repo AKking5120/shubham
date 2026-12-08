@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { sizeOptionsForService } from "@/lib/service-order-sizes";
 
 export type ConfigureOrderResult = {
@@ -44,9 +44,9 @@ export function ConfigureOrderModal({
   const [quantity, setQuantity] = useState(1);
   const [size, setSize] = useState(sizes[0] ?? "");
   const [customSize, setCustomSize] = useState("");
-  const [designMode, setDesignMode] = useState<DesignMode>(
-    initialDesignName ? "gallery" : "gallery",
-  );
+  const [designMode, setDesignMode] = useState<DesignMode>("gallery");
+  const designModeName = useId();
+  const titleId = useId();
   const [designName, setDesignName] = useState(initialDesignName);
   const [designNotes, setDesignNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -63,6 +63,12 @@ export function ConfigureOrderModal({
       return "";
     }
     return size;
+  }
+
+  function selectDesignMode(mode: DesignMode) {
+    setDesignMode(mode);
+    setFile(null);
+    setError(null);
   }
 
   async function handleSubmit() {
@@ -98,6 +104,10 @@ export function ConfigureOrderModal({
         const fd = new FormData();
         fd.append("file", file);
         const res = await fetch("/api/order-artwork", { method: "POST", body: fd });
+        if (res.status === 413) {
+          setError("This file is too large to upload. Try a smaller file.");
+          return;
+        }
         const data = await res.json();
         if (!res.ok) {
           setError(data.error ?? "Upload failed.");
@@ -121,6 +131,7 @@ export function ConfigureOrderModal({
       fileUrl,
       optionsSummary,
     });
+    setFile(null);
     onClose();
   }
 
@@ -129,9 +140,10 @@ export function ConfigureOrderModal({
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby={titleId}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-        <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
+        <h3 id={titleId} className="text-lg font-bold text-slate-900">{title}</h3>
         {priceHint && (
           <p className="mt-1 text-sm text-slate-600">{priceHint}</p>
         )}
@@ -163,15 +175,15 @@ export function ConfigureOrderModal({
           </label>
         )}
 
-        <fieldset className="mt-4">
+        <fieldset className="mt-4" disabled={uploading}>
           <legend className="text-sm font-medium text-slate-700">Design *</legend>
           <div className="mt-2 space-y-2 text-sm">
             <label className="flex gap-2 rounded-lg border border-slate-200 p-2 has-[:checked]:border-brand-blue">
               <input
                 type="radio"
-                name="designMode"
+                name={designModeName}
                 checked={designMode === "gallery"}
-                onChange={() => setDesignMode("gallery")}
+                onChange={() => selectDesignMode("gallery")}
               />
               Gallery template
             </label>
@@ -179,6 +191,7 @@ export function ConfigureOrderModal({
               <input
                 value={designName}
                 onChange={(e) => setDesignName(e.target.value)}
+                aria-label="Gallery design name"
                 placeholder="Design name from gallery"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
               />
@@ -186,26 +199,30 @@ export function ConfigureOrderModal({
             <label className="flex gap-2 rounded-lg border border-slate-200 p-2">
               <input
                 type="radio"
-                name="designMode"
+                name={designModeName}
                 checked={designMode === "upload"}
-                onChange={() => setDesignMode("upload")}
+                onChange={() => selectDesignMode("upload")}
               />
-              Upload artwork file
+              Add your design
             </label>
             {designMode === "upload" && (
-              <input
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png,.ai,.cdr,.psd,.zip"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="w-full text-sm"
-              />
+              <label className="block rounded-lg border border-slate-200 p-3">
+                <span className="block font-medium">Upload your artwork</span>
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.ai,.cdr,.psd,.zip"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  className="my-2 block w-full text-sm file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:font-semibold file:text-slate-900"
+                />
+                <span className="block text-xs text-slate-600">PDF, JPG, PNG, AI, CDR, PSD or ZIP.</span>
+              </label>
             )}
             <label className="flex gap-2 rounded-lg border border-slate-200 p-2">
               <input
                 type="radio"
-                name="designMode"
+                name={designModeName}
                 checked={designMode === "describe"}
-                onChange={() => setDesignMode("describe")}
+                onChange={() => selectDesignMode("describe")}
               />
               Describe custom design
             </label>
@@ -213,6 +230,7 @@ export function ConfigureOrderModal({
               <textarea
                 value={designNotes}
                 onChange={(e) => setDesignNotes(e.target.value)}
+                aria-label="Custom design details"
                 rows={2}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                 placeholder="Colors, text, logo placement..."
@@ -236,7 +254,7 @@ export function ConfigureOrderModal({
         )}
 
         {error && (
-          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
             {error}
           </p>
         )}
@@ -244,7 +262,12 @@ export function ConfigureOrderModal({
         <div className="mt-5 flex gap-2">
           <button
             type="button"
-            onClick={onClose}
+            disabled={uploading}
+            onClick={() => {
+              setFile(null);
+              setError(null);
+              onClose();
+            }}
             className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700"
           >
             Cancel

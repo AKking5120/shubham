@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Calculator, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { ConfigureOrderModal } from "@/components/cart/ConfigureOrderModal";
@@ -19,6 +20,7 @@ type Side = keyof typeof sideLabels;
 
 export function PriceEstimator() {
   const { addItem } = useCart();
+  const router = useRouter();
   const [configureOpen, setConfigureOpen] = useState(false);
   const [paper, setPaper] = useState<Paper>("300");
   const [side, setSide] = useState<Side>("single");
@@ -117,6 +119,7 @@ export function PriceEstimator() {
                   options: `${printOptions} | ${optionsSummary}`,
                   fileUrl,
                 });
+                router.push("/cart");
               }}
             />
             <Link href="/cart" className="block rounded-xl bg-slate-800 py-2.5 text-center text-xs font-semibold text-slate-200 hover:bg-slate-700">
