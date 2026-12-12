@@ -6,7 +6,13 @@ import { useState, type FormEvent } from "react";
 import { normalizeShopSearch, searchCatalog, type CatalogSearchHit } from "@/lib/print-catalog";
 import { catalogKeywords } from "@/lib/shop-analytics";
 
-export function ShopSearch({ index }: { index: CatalogSearchHit[] }) {
+export function ShopSearch({
+  index,
+  className = "mx-auto mt-6 max-w-xl text-left",
+}: {
+  index: CatalogSearchHit[];
+  className?: string;
+}) {
   const [query, setQuery] = useState("");
   const value = query.trim();
   const matches = value ? searchCatalog(value, index) : [];
@@ -27,7 +33,7 @@ export function ShopSearch({ index }: { index: CatalogSearchHit[] }) {
   }
 
   return (
-    <div className="mx-auto mt-6 max-w-xl text-left">
+    <div className={className}>
       <form role="search" onSubmit={submit} className="flex gap-2">
         <label htmlFor="shop-search" className="sr-only">Search Shop products</label>
         <input

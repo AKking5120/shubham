@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, MapPin, Menu, MessageCircle, Phone, Search, ShoppingCart } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, MapPin, Menu, MessageCircle, Phone, ShoppingCart } from "lucide-react";
 import { PRIMARY_PHONE, SEO, telLink, whatsappLink } from "@/lib/constants";
 import { PRINT_CATALOG } from "@/lib/print-catalog";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { CartIconLink } from "@/components/cart/CartIconLink";
 import { HomeHeroSlider } from "@/components/home/HomeHeroSlider";
+import { ShopSearch } from "@/components/catalog/ShopSearch";
+import { buildShopSearchIndex, getManagedShop } from "@/lib/managed-shop";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: SEO.title },
@@ -59,7 +63,11 @@ const printingWork = [
   { name: "Binding (Spiral / Wire-O / Perfect / Hard Cover)", href: "/shop/registers-hard-binding" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const searchIndex = await getManagedShop().then(buildShopSearchIndex).catch((error) => {
+    console.error("[home product search]", error);
+    return [];
+  });
   const quoteUrl = whatsappLink("Hello Shubham Prints, I would like a printing quotation.");
   return (
     <div className="bg-white text-[#092752]">
@@ -83,7 +91,6 @@ export default function HomePage() {
             <Link href="/contact">Contact Us</Link>
           </nav>
           <div className="flex items-center gap-3">
-            <Link href="/shop" aria-label="Browse products" className="hidden rounded-full border border-blue-100 px-4 py-2 text-sm text-slate-500 sm:flex">Search Products <Search size={16} className="ml-2"/></Link>
             <CartIconLink className="relative p-2" />
             <details className="relative lg:hidden">
               <summary className="cursor-pointer list-none rounded-md p-2" aria-label="Open navigation"><Menu size={22}/></summary>
@@ -94,6 +101,11 @@ export default function HomePage() {
             </details>
           </div>
         </div>
+        {searchIndex.length > 0 && (
+          <div className="mx-auto max-w-7xl px-4 pb-4">
+            <ShopSearch index={searchIndex} className="mx-auto max-w-xl text-left" />
+          </div>
+        )}
       </header>
       <section className="overflow-hidden bg-gradient-to-r from-[#edf4ff] via-white to-[#dbeafb]">
         <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-10 lg:min-h-[400px] lg:grid-cols-2 lg:py-8">
