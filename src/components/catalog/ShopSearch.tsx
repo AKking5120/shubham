@@ -8,18 +8,12 @@ import { catalogKeywords } from "@/lib/shop-analytics";
 
 export function ShopSearch({ index }: { index: CatalogSearchHit[] }) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<CatalogSearchHit[] | null>(null);
+  const value = query.trim();
+  const matches = value ? searchCatalog(value, index) : [];
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = query.trim();
-    if (!value) {
-      setResults(null);
-      return;
-    }
-
-    const matches = searchCatalog(value, index);
-    setResults(matches);
+    if (!value) return;
     const topic = matches.find((item) => item.categoryName.toLowerCase() === value.toLowerCase()) ?? matches[0];
     void fetch("/api/analytics", {
       method: "POST",
@@ -42,21 +36,23 @@ export function ShopSearch({ index }: { index: CatalogSearchHit[] }) {
           value={query}
           maxLength={80}
           placeholder="Search products"
-          onChange={(event) => {
-            setQuery(event.target.value);
-            if (!event.target.value.trim()) setResults(null);
-          }}
+          aria-controls="shop-search-results"
+          onChange={(event) => setQuery(event.target.value)}
           className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3"
         />
         <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-blue px-3 font-semibold text-white">
           <Search size={16} aria-hidden="true" /> Search
         </button>
       </form>
-      {results && (
-        <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3">
-          <p aria-live="polite" className="text-sm text-slate-600">{results.length ? `${results.length} products found` : "No products found. Try a product name or category."}</p>
+      <div id="shop-search-results" className={value ? "mt-3 rounded-lg border border-slate-200 bg-white p-3" : undefined}>
+        <p role="status" className="text-sm text-slate-600">
+          {value && (matches.length
+            ? `${matches.length} ${matches.length === 1 ? "product" : "products"} found`
+            : "No products found. Try a product name or category.")}
+        </p>
+        {matches.length > 0 && (
           <ul className="mt-1 max-h-64 divide-y divide-slate-100 overflow-y-auto">
-            {results.map((result) => (
+            {matches.map((result) => (
               <li key={`${result.categorySlug}/${result.subcategorySlug}/${result.product.slug}`}>
                 <Link href={`${result.href}#${result.product.slug}`} className="block py-2 text-sm font-semibold text-brand-blue hover:underline">
                   {result.product.name} <span className="font-normal text-slate-600">· {result.categoryName}</span>
@@ -64,8 +60,8 @@ export function ShopSearch({ index }: { index: CatalogSearchHit[] }) {
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
