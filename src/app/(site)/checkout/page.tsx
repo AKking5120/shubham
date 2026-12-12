@@ -3,6 +3,7 @@ import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import type { CheckoutDefaults } from "@/lib/checkout-defaults";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/auth-config";
 import { getSupabaseUser } from "@/lib/supabase/server-auth";
+import { normalizeMobile } from "@/lib/quote-workflow";
 import { getCustomerProfile } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default async function CheckoutPage() {
       const metaName = (user.user_metadata?.full_name as string | undefined)?.trim();
       defaults = {
         customerName: profile?.fullName || metaName || "",
-        phone: profile?.phone ?? "",
+        phone: profile?.phone || normalizeMobile(user.phone ?? "") || "",
         email: profile?.email || user.email || "",
         addressLine1: profile?.addressLine1 ?? "",
         addressLine2: profile?.addressLine2 ?? "",

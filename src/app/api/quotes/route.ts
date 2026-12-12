@@ -9,6 +9,8 @@ import {
   normalizeMobile,
 } from "@/lib/quote-workflow";
 
+import { quoteProfiles, validateQuoteSpecifications } from "@/lib/quote-specifications";
+
 const hits = new Map<string, { count: number; reset: number }>();
 
 function rateLimited(ip: string): boolean {
@@ -51,10 +53,11 @@ export async function POST(request: Request) {
     const customerName = cleanText(form.get("customerName"), 120);
     const email = cleanText(form.get("email"), 160).toLowerCase();
     const phone = normalizeMobile(cleanText(form.get("phone"), 20));
-    const size = cleanText(form.get("size"), 80);
-    const quantity = cleanText(form.get("quantity"), 40);
-    const pagesSet = cleanText(form.get("pagesSet"), 40);
-    const printingColor = cleanText(form.get("printingColor"), 40);
+    const custom = quoteProfiles(category.slug).length > 0;
+    const details = validateQuoteSpecifications(category.slug, form);
+    if ("error" in details) return NextResponse.json({ error: details.error }, { status: 400 });
+    const { size, quantity, pagesSet, specs } = details;
+    const printingColor = custom ? "" : cleanText(form.get("printingColor"), 40);
     const description = cleanText(form.get("description"), 2000);
 
     if (customerName.length < 2) {
@@ -66,25 +69,19 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    if (!isValidEmail(email)) {
+    if ((!custom || email) && !isValidEmail(email)) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     }
-    if (!size) {
+    if (!custom && !size) {
       return NextResponse.json({ error: "Enter the size." }, { status: 400 });
     }
-    if (!quantity || !/^\d{1,6}$/.test(quantity) || Number(quantity) < 1) {
-      return NextResponse.json(
-        { error: "Enter a quantity as a whole number." },
-        { status: 400 },
-      );
-    }
-    if (!["Single", "Duplicate", "Replicate"].includes(pagesSet)) {
+    if (!custom && !["Single", "Duplicate", "Replicate"].includes(pagesSet)) {
       return NextResponse.json(
         { error: "Choose single, duplicate, or replicate." },
         { status: 400 },
       );
     }
-    if (!isPrintingColor(printingColor)) {
+    if (!isPrintingColor(printingColor) && !(custom && printingColor === "")) {
       return NextResponse.json({ error: "Choose a printing color." }, { status: 400 });
     }
 
@@ -107,6 +104,7 @@ export async function POST(request: Request) {
       quantity,
       pagesSet,
       printingColor,
+      specifications: specs.length ? specs : undefined,
       description,
       artwork,
     });

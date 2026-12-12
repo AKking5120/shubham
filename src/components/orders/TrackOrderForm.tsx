@@ -127,22 +127,34 @@ export function TrackOrderForm() {
             Order date: {formatDate(quote.orderDate)}
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <dt className="text-xs uppercase text-slate-400">Size</dt>
-              <dd>{quote.size}</dd>
-            </div>
+            {quote.size && (
+              <div>
+                <dt className="text-xs uppercase text-slate-400">Size</dt>
+                <dd>{quote.size}</dd>
+              </div>
+            )}
             <div>
               <dt className="text-xs uppercase text-slate-400">Quantity</dt>
               <dd>{quote.quantity}</dd>
             </div>
-            <div>
-              <dt className="text-xs uppercase text-slate-400">Pages / set</dt>
-              <dd>{quote.pagesSet}</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase text-slate-400">Color</dt>
-              <dd>{quote.printingColor}</dd>
-            </div>
+            {quote.pagesSet && (
+              <div>
+                <dt className="text-xs uppercase text-slate-400">Pages / set</dt>
+                <dd>{quote.pagesSet}</dd>
+              </div>
+            )}
+            {quote.printingColor && (
+              <div>
+                <dt className="text-xs uppercase text-slate-400">Color</dt>
+                <dd>{quote.printingColor}</dd>
+              </div>
+            )}
+            {quote.specifications?.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-xs uppercase text-slate-400">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
           {quote.latestUpdate && (
             <p className="mt-4 text-sm text-slate-700">

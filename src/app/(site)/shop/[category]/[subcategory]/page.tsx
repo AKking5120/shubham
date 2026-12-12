@@ -1,4 +1,6 @@
 import { getManagedShop } from "@/lib/managed-shop";
+import { getSupabaseUser } from "@/lib/supabase/server-auth";
+import { normalizeMobile } from "@/lib/quote-workflow";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/ui/BackLink";
 import Link from "next/link";
@@ -44,7 +46,8 @@ export default async function ShopProductsPage({ params }: Props) {
   if (PRINT_CATALOG.length === 0) redirect("/shop");
 
   const { category: catSlug, subcategory: subSlug } = await params;
-  const category = (await getManagedShop()).find(({ slug }) => slug === catSlug);
+  const [catalog, user] = await Promise.all([getManagedShop(), getSupabaseUser()]);
+  const category = catalog.find(({ slug }) => slug === catSlug);
   const subcategory = category?.subcategories.find(({ slug }) => slug === subSlug);
   if (!category || !subcategory) notFound();
   const singleGroup = category.subcategories.length === 1;
@@ -79,6 +82,11 @@ export default async function ShopProductsPage({ params }: Props) {
         subcategoryName={subcategory.name}
         subcategorySlug={subcategory.slug}
         products={subcategory.products}
+        quoteContact={user ? {
+          name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "",
+          phone: normalizeMobile(user.phone ?? "") ?? "",
+          email: user.email ?? "",
+        } : undefined}
       />
     </div>
   );

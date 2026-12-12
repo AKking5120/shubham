@@ -35,7 +35,7 @@ export default async function AccountPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 sm:py-14">
       <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">My account</h1>
-      <p className="mt-2 text-slate-600">Signed in as {user.email}</p>
+      <p className="mt-2 text-slate-600">Signed in as {user.phone || user.email}</p>
 
       <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
         <div>
@@ -44,18 +44,18 @@ export default async function AccountPage() {
           </p>
           <p className="text-lg font-medium text-slate-900">{name}</p>
         </div>
-        <div>
+        {user.email && <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Email
           </p>
           <p className="text-lg font-medium text-slate-900">{user.email}</p>
-        </div>
-        {profile?.phone ? (
+        </div>}
+        {user.phone || profile?.phone ? (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Phone
             </p>
-            <p className="text-lg font-medium text-slate-900">{profile.phone}</p>
+            <p className="text-lg font-medium text-slate-900">{user.phone || profile?.phone}</p>
           </div>
         ) : null}
       </div>

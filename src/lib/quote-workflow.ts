@@ -1,3 +1,4 @@
+import type { QuoteSpecification } from "./quote-specifications";
 /** Quote → confirmed order workflow. Pure helpers (no I/O). */
 
 /** Design files such as CorelDRAW (.cdr) are often larger than a photo. */
@@ -144,7 +145,8 @@ export type QuoteInquiry = {
   size: string;
   quantity: string;
   pagesSet: string;
-  printingColor: PrintingColor;
+  printingColor: PrintingColor | "";
+  specifications?: QuoteSpecification[];
   description: string;
   artwork: ArtworkFile | null;
   status: QuoteStatus;
@@ -172,6 +174,7 @@ export type PublicTrackedOrder = {
   quantity: string;
   pagesSet: string;
   printingColor: string;
+  specifications?: QuoteSpecification[];
   latestUpdate: { label: string; at: string } | null;
   expectedCompletion: string | null;
   cancelled: boolean;
@@ -273,6 +276,7 @@ export function toPublicTrackedOrder(
     quantity: inquiry.quantity,
     pagesSet: inquiry.pagesSet,
     printingColor: printingColorLabel(inquiry.printingColor),
+    specifications: inquiry.specifications,
     latestUpdate: last
       ? { label: QUOTE_STATUS_LABELS[last.newStatus], at: last.at }
       : null,

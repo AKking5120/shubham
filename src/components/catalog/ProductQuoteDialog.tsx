@@ -6,6 +6,10 @@ import { X } from "lucide-react";
 import { catalogWhatsAppQuote, type CatalogProduct } from "@/lib/print-catalog";
 import { MAX_ARTWORK_BYTES, PRINTING_COLORS } from "@/lib/quote-workflow";
 
+import { quoteProfiles } from "@/lib/quote-specifications";
+
+export type QuoteContact = { name: string; phone: string; email: string };
+
 type Props = {
   open: boolean;
   product: CatalogProduct | null;
@@ -13,6 +17,7 @@ type Props = {
   categorySlug: string;
   subcategoryName: string;
   subcategorySlug: string;
+  contact?: QuoteContact;
   onClose: () => void;
 };
 
@@ -26,8 +31,10 @@ export function ProductQuoteDialog({
   categorySlug,
   subcategoryName,
   subcategorySlug,
+  contact,
   onClose,
 }: Props) {
+  const [profileIndex, setProfileIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
@@ -43,6 +50,10 @@ export function ProductQuoteDialog({
   }, [open, onClose]);
 
   if (!open || !product) return null;
+
+  const profiles = quoteProfiles(categorySlug);
+  const profile = profiles[profileIndex];
+  const minimum = profile?.minimum ?? 1;
 
   const contactHref = catalogWhatsAppQuote({
     productName: product.name,
@@ -130,12 +141,13 @@ export function ProductQuoteDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium text-slate-700">
                   Customer name
-                  <input name="customerName" required autoComplete="name" className={`mt-1 ${inputClass}`} />
+                  <input name="customerName" defaultValue={contact?.name} required autoComplete="name" className={`mt-1 ${inputClass}`} />
                 </label>
                 <label className="block text-sm font-medium text-slate-700">
                   Mobile number
                   <input
                     name="phone"
+                    defaultValue={contact?.phone}
                     required
                     inputMode="tel"
                     autoComplete="tel"
@@ -144,38 +156,68 @@ export function ProductQuoteDialog({
                   />
                 </label>
                 <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
-                  Email
-                  <input name="email" type="email" required autoComplete="email" className={`mt-1 ${inputClass}`} />
+                  Email{profile ? " (optional)" : ""}
+                  <input name="email" type="email" defaultValue={contact?.email} required={!profile} autoComplete="email" className={`mt-1 ${inputClass}`} />
                 </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Size
-                  <input name="size" required placeholder="e.g. A4, 3.5×2 in" className={`mt-1 ${inputClass}`} />
-                </label>
+                {profiles.length > 1 && (
+                  <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                    Card type
+                    <select
+                      name="quoteProfile"
+                      value={profile.label}
+                      onChange={(e) => setProfileIndex(e.currentTarget.selectedIndex)}
+                      className={`mt-1 ${inputClass}`}
+                    >
+                      {profiles.map(({ label }) => <option key={label}>{label}</option>)}
+                    </select>
+                  </label>
+                )}
                 <label className="block text-sm font-medium text-slate-700">
                   Quantity
-                  <input name="quantity" required inputMode="numeric" min={1} className={`mt-1 ${inputClass}`} />
+                  <input name="quantity" type="number" required min={minimum} max={999999} step={1} className={`mt-1 ${inputClass}`} />
+                  {minimum > 1 && <span className="mt-1 block text-xs">Minimum {minimum.toLocaleString("en-IN")}</span>}
                 </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Pages / set
-                  <select name="pagesSet" required defaultValue="" className={`mt-1 ${inputClass}`}>
-                    <option value="" disabled>
-                      e.g. single, duplicate, replicate
-                    </option>
-                    <option value="Single">Single</option>
-                    <option value="Duplicate">Duplicate</option>
-                    <option value="Replicate">Replicate</option>
-                  </select>
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Printing color
-                  <select name="printingColor" required defaultValue="black_white" className={`mt-1 ${inputClass}`}>
-                    {PRINTING_COLORS.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {profile ? profile.fields.map((field) => (
+                  <label key={`${profileIndex}-${field.name}`} className="block text-sm font-medium text-slate-700">
+                    {field.label}{field.optional ? " (optional)" : ""}
+                    {field.options ? (
+                      <select name={field.name} required={!field.optional} defaultValue="" className={`mt-1 ${inputClass}`}>
+                        <option value="" disabled>Select an option</option>
+                        {field.options.map((option) => <option key={option}>{option}</option>)}
+                      </select>
+                    ) : (
+                      <input name={field.name} required={!field.optional} maxLength={80} placeholder={field.placeholder} className={`mt-1 ${inputClass}`} />
+                    )}
+                  </label>
+                )) : (
+                  <>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Size
+                      <input name="size" required placeholder="e.g. A4, 3.5×2 in" className={`mt-1 ${inputClass}`} />
+                    </label>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Pages / set
+                      <select name="pagesSet" required defaultValue="" className={`mt-1 ${inputClass}`}>
+                        <option value="" disabled>
+                          e.g. single, duplicate, replicate
+                        </option>
+                        <option value="Single">Single</option>
+                        <option value="Duplicate">Duplicate</option>
+                        <option value="Replicate">Replicate</option>
+                      </select>
+                    </label>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Printing color
+                      <select name="printingColor" required defaultValue="black_white" className={`mt-1 ${inputClass}`}>
+                        {PRINTING_COLORS.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
               </div>
 
               <label className="block text-sm font-medium text-slate-700">

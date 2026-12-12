@@ -93,7 +93,7 @@ export function QuoteOrderDetail({
         size,
         quantity: quantity === quote.quantity ? undefined : quantity,
         pagesSet: pagesSet === quote.pagesSet ? undefined : pagesSet,
-        printingColor,
+        printingColor: printingColor && printingColor !== quote.printingColor ? printingColor : undefined,
         description,
       }),
     });
@@ -192,7 +192,8 @@ export function QuoteOrderDetail({
           <Field label="Size">{quote.size}</Field>
           <Field label="Quantity">{quote.quantity}</Field>
           <Field label="Pages / set">{quote.pagesSet}</Field>
-          <Field label="Printing color">{printingColorLabel(quote.printingColor)}</Field>
+          {quote.printingColor && <Field label="Printing color">{printingColorLabel(quote.printingColor)}</Field>}
+          {quote.specifications?.map(({ label, value }) => <Field key={label} label={label}>{value}</Field>)}
           <Field label="Artwork">
             {quote.artwork ? (
               <a
@@ -365,6 +366,7 @@ export function QuoteOrderDetail({
               onChange={(e) => setPrintingColor(e.target.value as QuoteInquiry["printingColor"])}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
             >
+              {!quote.printingColor && <option value="">Not specified</option>}
               {PRINTING_COLORS.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
               ))}

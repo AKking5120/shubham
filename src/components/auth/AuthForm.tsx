@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { MobileAuthForm } from "./MobileAuthForm";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { formatAuthError } from "@/lib/auth-errors";
 import { absoluteUrl } from "@/lib/site-url";
@@ -13,7 +14,9 @@ type Mode = "login" | "signup";
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/account";
+  const requestedNext = searchParams.get("next") ?? "";
+  const next = /^\/(?![/\\])/.test(requestedNext) && !requestedNext.includes("\\") ? requestedNext : "/account";
+  const [method, setMethod] = useState(searchParams.get("error") ? "email" : "mobile");
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -157,9 +160,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <p className="mt-2 text-center text-sm text-slate-600">
         {isLogin
           ? "Track orders and checkout faster."
-          : "Register with your email to manage orders."}
+          : "Create an account to manage orders."}
       </p>
 
+      <div className="mt-5 flex justify-center gap-4 text-sm">
+        <button type="button" aria-pressed={method === "mobile"} onClick={() => setMethod("mobile")} className="font-semibold text-brand-blue aria-pressed:underline">Mobile number</button>
+        <button type="button" aria-pressed={method === "email"} onClick={() => setMethod("email")} className="font-semibold text-brand-blue aria-pressed:underline">Email</button>
+      </div>
+      {method === "mobile" ? <MobileAuthForm isLogin={isLogin} next={next} /> : (
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         {!isLogin && (
           <div>
@@ -251,6 +259,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               : "Sign up"}
         </button>
       </form>
+      )}
 
       <p className="mt-6 text-center text-sm text-slate-600">
         {isLogin ? (

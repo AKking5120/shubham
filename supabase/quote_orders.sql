@@ -35,6 +35,9 @@ alter table public.quote_inquiries
 alter table public.quote_inquiries
   add column if not exists payment_status text not null default 'unpaid';
 
+alter table public.quote_inquiries
+  add column if not exists specifications jsonb not null default '[]'::jsonb;
+
 create table if not exists public.quote_orders (
   id text primary key,
   inquiry_id text not null unique references public.quote_inquiries (id) on delete cascade,

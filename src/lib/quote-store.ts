@@ -34,7 +34,8 @@ export type NewQuoteInput = {
   size: string;
   quantity: string;
   pagesSet: string;
-  printingColor: PrintingColor;
+  printingColor: QuoteInquiry["printingColor"];
+  specifications?: QuoteInquiry["specifications"];
   description: string;
   artwork: ArtworkFile | null;
 };
@@ -117,7 +118,7 @@ function rowToInquiry(
   const status = isQuoteStatus(String(row.status)) ? (row.status as QuoteStatus) : "new_quote";
   const color = isPrintingColor(String(row.printing_color))
     ? (row.printing_color as PrintingColor)
-    : "black_white";
+    : "";
   return {
     id: String(row.id),
     customerName: String(row.customer_name ?? ""),
@@ -133,6 +134,7 @@ function rowToInquiry(
     quantity: String(row.quantity ?? ""),
     pagesSet: String(row.pages_set ?? ""),
     printingColor: color,
+    specifications: Array.isArray(row.specifications) ? row.specifications : undefined,
     description: String(row.description ?? ""),
     artwork,
     status,
@@ -350,6 +352,7 @@ export async function createQuoteInquiry(input: NewQuoteInput, actor: "admin" | 
         quantity: input.quantity,
         pages_set: input.pagesSet,
         printing_color: input.printingColor,
+        ...(input.specifications && { specifications: input.specifications }),
         description: input.description,
         status: "new_quote",
         admin_notes: "",

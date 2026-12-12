@@ -99,3 +99,9 @@ If using JSON fallback, ensure `data/` and `public/uploads/` are writable.
    - `RAZORPAY_KEY_SECRET` = Secret from dashboard
 3. Redeploy. Checkout → **Pay online (Razorpay)** opens the test gateway.
 4. Test card: `4111 1111 1111 1111`, any future expiry, any CVV (Razorpay docs).
+
+## Customer mobile login and product quote forms
+
+Enable the Supabase Phone provider and turn off **Confirm phone** for password-only mobile signup. Use a password policy that accepts six-digit numeric PINs. Customers enter a mobile number and their chosen PIN or password. Treat the number as a sign-in identifier since this flow does not verify ownership. Existing email accounts can still use the Email option. Accounts left unconfirmed under a previous configuration require an administrator to resolve their status.
+
+For an existing quote database, rerun [supabase/quote_orders.sql](supabase/quote_orders.sql) to add the product specifications column before deploying. Older quotes continue to use their existing fields.

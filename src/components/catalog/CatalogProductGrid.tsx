@@ -6,7 +6,7 @@ import type { CatalogProduct } from "@/lib/print-catalog";
 import { CatalogProductCard } from "@/components/catalog/CatalogProductCard";
 import { CatalogQuickViewModal } from "@/components/catalog/CatalogQuickViewModal";
 import { WhatsAppQuoteDialog } from "@/components/catalog/WhatsAppQuoteDialog";
-import { ProductQuoteDialog } from "@/components/catalog/ProductQuoteDialog";
+import { ProductQuoteDialog, type QuoteContact } from "@/components/catalog/ProductQuoteDialog";
 
 const WEDDING_PRICE_NOTE = (
   <>
@@ -24,6 +24,7 @@ type Props = {
   subcategorySlug: string;
   products: CatalogProduct[];
   title?: string;
+  quoteContact?: QuoteContact;
 };
 
 export function CatalogProductGrid({
@@ -33,6 +34,7 @@ export function CatalogProductGrid({
   subcategorySlug,
   products,
   title,
+  quoteContact,
 }: Props) {
   const [active, setActive] = useState<CatalogProduct | null>(null);
   const [quoteFor, setQuoteFor] = useState<CatalogProduct | null>(null);
@@ -156,6 +158,7 @@ export function CatalogProductGrid({
         categorySlug={categorySlug}
         subcategoryName={subcategoryName}
         subcategorySlug={subcategorySlug}
+        contact={quoteContact}
         onClose={() => setQuoteFor(null)}
       />
     </>
